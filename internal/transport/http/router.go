@@ -32,7 +32,55 @@ func NewRouter(ctx context.Context, logger *zap.Logger, deps Deps, serviceName s
 
 	// 2. API с бизнес функционалом подключаем используя кодогенерированные файлы
 	apiHandler := userapi.NewApiHandler(deps.Person, deps.PublicKey)
-	strictHandler := userapi.NewStrictHandler(apiHandler, nil)
+
+	// Обработчик ошибок разбора запроса (например, невалидное тело запроса).
+	// Это ошибка клиента, поэтому логируем как Warn и отвечаем 400 ErrorResponse.
+	requestErrorHandler := func(w http.ResponseWriter, r *http.Request, err error) {
+
+		// Достаем логгер из контекста
+		reqLogger := middleware.FromContext(r.Context())
+
+		reqLogger.Sugar().Warnf("Ошибка разбора запроса бизнес-API: %s", err.Error())
+
+		errResp := response.NewError(
+			http.StatusBadRequest,
+			http.StatusText(http.StatusBadRequest),
+			err.Error(),
+			nil,
+		)
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		_ = json.NewEncoder(w).Encode(errResp)
+	}
+
+	// Обработчик внутренних сбоев (ошибки сервиса/БД, некорректные данные).
+	// Детали логируются только сервер-side; клиенту отдаётся обобщающий
+	// ErrorResponse без текста внутренней ошибки (защита от утечки деталей БД).
+	responseErrorHandler := func(w http.ResponseWriter, r *http.Request, err error) {
+
+		// Достаем логгер из контекста
+		reqLogger := middleware.FromContext(r.Context())
+
+		// Логируем как Error с деталями — только в серверный лог
+		reqLogger.Error("Внутренняя ошибка бизнес-API", zap.Error(err))
+
+		errResp := response.NewError(
+			http.StatusInternalServerError,
+			http.StatusText(http.StatusInternalServerError),
+			"",
+			nil,
+		)
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = json.NewEncoder(w).Encode(errResp)
+	}
+
+	strictHandler := userapi.NewStrictHandlerWithOptions(apiHandler, nil, userapi.StrictHTTPServerOptions{
+		RequestErrorHandlerFunc:  requestErrorHandler,
+		ResponseErrorHandlerFunc: responseErrorHandler,
+	})
 
 	// Создаем свою функцию-обработчик ошибок для ошибок валидации запросов
 	customErrorHandler := func(w http.ResponseWriter, r *http.Request, err error) {

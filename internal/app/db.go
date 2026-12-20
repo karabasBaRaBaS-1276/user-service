@@ -17,7 +17,8 @@ const (
 	dbPingTimeout = 5 * time.Second
 )
 
-func initDB(ctx context.Context, cfg *config.Config, logger *zap.Logger) (*sql.DB, error) {
+// InitDB открывает соединение с PostgreSQL, настраивает схему и search_path.
+func InitDB(ctx context.Context, cfg *config.Config, logger *zap.Logger) (*sql.DB, error) {
 	logger.Info("Инициализация подключения в базе данных")
 
 	dsn, err := buildPostgresDSN(cfg.Database)

@@ -6,6 +6,8 @@ import "github.com/karabasBaRaBaS-1276/user-service/internal/service"
 type Services struct {
 	// Сервисы по работе с пользователем
 	Person service.PersonService
+	// Сервис работы с публичными ключами (JWKS)
+	PublicKey service.PublicKeyService
 }
 
 func initServices(repos *Repositories) *Services {
@@ -14,5 +16,6 @@ func initServices(repos *Repositories) *Services {
 			repos.Person,
 			repos.UserCredential,
 		),
+		PublicKey: service.NewPublicKeyService(repos.PublicKey),
 	}
 }

@@ -14,9 +14,10 @@ func initHTTPServer(ctx context.Context, cfg *config.Config, logger *zap.Logger,
 
 	// Формируем ссылки на указатели с реализацией бизнес-слоя
 	impl := httptransport.Deps{
-		Person: services.Person,
-		Config: cfg,
-		DB:     db,
+		Person:    services.Person,
+		PublicKey: services.PublicKey,
+		Config:    cfg,
+		DB:        db,
 	}
 	return httptransport.NewServer(ctx, cfg, logger, impl)
 

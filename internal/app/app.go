@@ -38,7 +38,7 @@ func New(ctx context.Context, cfg *config.Config, log *zap.Logger) (*App, error)
 // Инициализация приложения
 func (a *App) init(ctx context.Context) error {
 	// 1. База данных
-	db, err := initDB(ctx, a.cfg, a.logger)
+	db, err := InitDB(ctx, a.cfg, a.logger)
 	if err != nil {
 		return err
 	}

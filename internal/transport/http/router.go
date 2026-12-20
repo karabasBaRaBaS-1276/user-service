@@ -31,8 +31,8 @@ func NewRouter(ctx context.Context, logger *zap.Logger, deps Deps, serviceName s
 	))
 
 	// 2. API с бизнес функционалом подключаем используя кодогенерированные файлы
-	personHandler := userapi.NewPersonHandler(deps.Person)
-	strictHandler := userapi.NewStrictHandler(personHandler, nil)
+	apiHandler := userapi.NewApiHandler(deps.Person, deps.PublicKey)
+	strictHandler := userapi.NewStrictHandler(apiHandler, nil)
 
 	// Создаем свою функцию-обработчик ошибок для ошибок валидации запросов
 	customErrorHandler := func(w http.ResponseWriter, r *http.Request, err error) {

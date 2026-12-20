@@ -12,6 +12,9 @@ import (
 type Deps struct {
 	Person service.PersonService
 
+	// oauth
+	PublicKey service.PublicKeyService
+
 	// actuator
 	DB     *sql.DB
 	Config *config.Config

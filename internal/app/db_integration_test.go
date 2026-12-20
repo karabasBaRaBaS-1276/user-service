@@ -91,7 +91,7 @@ func waitForDB(
 	var lastErr error
 
 	for i := 0; i < 10; i++ {
-		db, err := initDB(ctx, cfg, logger)
+		db, err := InitDB(ctx, cfg, logger)
 		if err == nil {
 			return db, nil
 		}
@@ -137,7 +137,7 @@ func TestSomething(t *testing.T) {
 	// тест
 }
 
-// Проверяем, что initDB корректно инициализировал соединение.
+// Проверяем, что InitDB корректно инициализировал соединение.
 // Основная логика уже проверена в TestMain, здесь — smoke-test.
 func TestInitDB_Integration(t *testing.T) {
 	require.NotNil(t, testDB)

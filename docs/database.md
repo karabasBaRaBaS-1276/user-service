@@ -233,6 +233,26 @@ NNNNNN_<action>_<entity_or_scope>.<direction>.sql
 
 ---
 
+## Таблица `public_key` (открытые ключи для проверки JWT)
+
+Таблица `public_key` хранит открытые ключи для проверки подписи JWT-токенов.
+Она создаётся миграцией `000007_create_public_key.up.sql` и размещается в схеме сервиса,
+поскольку миграции полагаются на установленный `search_path`.
+
+| Колонка | Тип | Ограничения | Назначение |
+| ------- | --- | ----------- | ---------- |
+| `kid` | `VARCHAR(36)` | PRIMARY KEY | Уникальный id ключа |
+| `json_public_jwk` | `VARCHAR` | NOT NULL | JSON представление публичного JWK |
+| `expiration_time_ms` | `BIGINT` | NOT NULL | Время действия ключа в Unix timestamp ms |
+| `create_time_ms` | `BIGINT` | NOT NULL | Unix timestamp создания записи в ms |
+| `last_modify_time_ms` | `BIGINT` | NOT NULL | Unix timestamp последнего изменения записи в ms |
+
+Назначение: потребители API получают эти ключи через эндпоинт `GET /user-service/api/v1/oauth/jwks`
+в формате JWKS (JSON Web Key Set) и используют их для проверки подписи JWT-токенов.
+Эндпоинт отдаёт только активные ключи, у которых `expiration_time_ms` больше текущего времени.
+
+---
+
 ## Кодировка и локализация сообщений
 
 ### Параметр `lc_messages`

@@ -34,3 +34,6 @@ user-service.zip
 
 # logs
 var/log/*
+
+# AI
+.omo/

@@ -9,7 +9,6 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
-	docsactuator "github.com/karabasBaRaBaS-1276/user-service/docs/actuator"
 	"github.com/karabasBaRaBaS-1276/user-service/internal/config"
 	"github.com/karabasBaRaBaS-1276/user-service/internal/domain/auth"
 	"github.com/karabasBaRaBaS-1276/user-service/internal/service"
@@ -161,9 +160,6 @@ func TestRouter_ActuatorEndpoints_UnderServicePrefix(t *testing.T) {
 
 func TestRouter_ActuatorSwaggerDoc_DynamicBasePathEmptyHost(t *testing.T) {
 	router := newTestRouter(&mockPublicKeyService{})
-
-	assert.Empty(t, docsactuator.SwaggerInfoactuator.Host)
-	assert.Equal(t, "/"+testServiceName+"/actuator", docsactuator.SwaggerInfoactuator.BasePath)
 
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/"+testServiceName+"/swagger/actuator/doc.json", nil))

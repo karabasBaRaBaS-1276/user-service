@@ -43,7 +43,7 @@ var (
 // @license.name  Apache 2.0
 // @license.url   http://www.apache.org/licenses/LICENSE-2.0.html
 
-// @BasePath  /actuator
+// @BasePath  /user-service/actuator
 func main() {
 	// Флаги запуска приложения
 	flag.Parse()

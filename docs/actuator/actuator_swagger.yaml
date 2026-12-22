@@ -1,4 +1,4 @@
-basePath: /actuator
+basePath: /user-service/actuator
 definitions:
   actuator.InfoResponse:
     properties:

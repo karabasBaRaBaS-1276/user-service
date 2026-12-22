@@ -162,7 +162,7 @@ const docTemplateactuator = `{
 var SwaggerInfoactuator = &swag.Spec{
 	Version:          "1.0",
 	Host:             "",
-	BasePath:         "/actuator",
+	BasePath:         "/user-service/actuator",
 	Schemes:          []string{},
 	Title:            "API с Actuator-эндпоинтами",
 	Description:      "Инфраструктурный слой (Actuator) — Code-First с Actuator-эндпоинтами.",

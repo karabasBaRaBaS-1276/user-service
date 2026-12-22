@@ -161,7 +161,7 @@ const docTemplateactuator = `{
 // SwaggerInfoactuator holds exported Swagger Info so clients can modify it
 var SwaggerInfoactuator = &swag.Spec{
 	Version:          "1.0",
-	Host:             "localhost:8090",
+	Host:             "",
 	BasePath:         "/actuator",
 	Schemes:          []string{},
 	Title:            "API с Actuator-эндпоинтами",

@@ -11,20 +11,25 @@ import (
 	"github.com/karabasBaRaBaS-1276/user-service/internal/transport/http/response"
 	"go.uber.org/zap"
 
-	_ "github.com/karabasBaRaBaS-1276/user-service/docs/actuator" // Путь к сгенерированному пакету
-	httpSwagger "github.com/swaggo/http-swagger"
+	docsactuator "github.com/karabasBaRaBaS-1276/user-service/docs/actuator" // Путь к сгенерированному пакету
+	httpSwagger "github.com/swaggo/http-swagger/v2"
 )
 
 func NewRouter(ctx context.Context, logger *zap.Logger, deps Deps, serviceName string, serviceVersion string) http.Handler {
 
 	mux := http.NewServeMux()
 
-	// 1. API для мониторинга и управления приложениями
-	mux.Handle("GET /actuator/health/liveness", actuator.Liveness())
-	mux.Handle("GET /actuator/health/readiness", actuator.Readiness(deps.DB))
-	mux.Handle("GET /actuator/info", actuator.Info(deps.Config))
-
 	apiPrefix := "/" + serviceName
+
+	// Actuator Swagger: пустой host (UI берёт текущий origin) и basePath с префиксом сервиса — аналогично бизнес-API.
+	docsactuator.SwaggerInfoactuator.Host = ""
+	docsactuator.SwaggerInfoactuator.BasePath = apiPrefix + "/actuator"
+
+	// 1. API для мониторинга и управления приложениями
+	mux.Handle("GET "+apiPrefix+"/actuator/health/liveness", actuator.Liveness())
+	mux.Handle("GET "+apiPrefix+"/actuator/health/readiness", actuator.Readiness(deps.DB))
+	mux.Handle("GET "+apiPrefix+"/actuator/info", actuator.Info(deps.Config))
+
 	// Регистрация Swagger UI для actuator
 	mux.Handle("GET "+apiPrefix+"/swagger/actuator/", httpSwagger.Handler(
 		httpSwagger.InstanceName("actuator"), // Указываем наше имя Swagger инстанса

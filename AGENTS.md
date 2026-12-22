@@ -21,14 +21,19 @@
   предлагаемые заголовок и описание и получить явное одобрение. Без одобрения issue не создавать.
 - **Ветки и коммиты**: ветка от актуального `origin/trunk` в формате `feature/issue-<N>` или
   `bugfix/issue-<N>`; сообщения коммитов — `issue-<N> (type): описание в прошедшем времени`
-  (`feat` / `fix` / `docs` / `refactor` / `test` / `chore`). Подробнее — в скилле
-  `.opencode/skills/git-helper/SKILL.md`.
+  (`feat` / `fix` / `docs` / `refactor` / `test` / `chore`).
 - **Проверка перед коммитом**: перед каждым коммитом прогнать `go test -count=1 ./... -cover`,
   `go vet ./...`, `golangci-lint run`; показать пользователю изменения (`git diff`) и предложить
   самостоятельно проверить результат. Коммит выполнять только после явного подтверждения
   пользователя.
 - **PR**: в теле PR указывать `Closes #<N>` (или `Fixes #<N>`); merge — только при зелёном CI
   (`gh pr checks <pr> --watch`).
+
+## СКИЛЛЫ (`.opencode/skills/`)
+- `git-helper` — применять перед git-операциями (ветка, коммит, push, PR): TBD-процесс, формат веток/коммитов,
+  проверки размера и возраста ветки, согласование `diff` и текста коммита, `gh` для PR, зелёный CI.
+- `golang-best-practices` — ревью и аудит Go-кода и PostgreSQL-запросов/миграций
+  (clean architecture, concurrency, error handling, idiomatic Go, query performance, migration safety).
 
 ## СТРУКТУРА
 ```text

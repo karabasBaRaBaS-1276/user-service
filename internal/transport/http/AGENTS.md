@@ -14,7 +14,7 @@
 - `response/error.go` — `ErrorResponse` + `NewError`.
 
 ## РОУТИНГ (стандартный `http.NewServeMux`, method-patterns)
-- Actuator: `GET /actuator/health/liveness`, `/actuator/health/readiness`, `/actuator/info`.
+- Actuator: `GET /{serviceName}/actuator/health/liveness`, `/{serviceName}/actuator/health/readiness`, `/{serviceName}/actuator/info`.
 - Swagger: `GET /{serviceName}/swagger/actuator/`, `/{serviceName}/swagger/api/`, `/{serviceName}/swagger/openapi.json`.
 - Бизнес-API: через `userapi.HandlerWithOptions(strictHandler, options)`, BaseURL `/{serviceName}/api/v1`;
   ошибки валидации OpenAPI → `customErrorHandler` (400 + `ErrorResponse`, логируется как Warn).

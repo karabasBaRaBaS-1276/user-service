@@ -82,8 +82,14 @@ user-service/
 * **Источник истины:** `api/openapi.yaml` (встроено в бинарник через `embedded-spec: true`).
 * **Реализация:** Автоматическая кодогенерация интерфейсов, моделей и "строгого" сервера с помощью `oapi-codegen`.
 * **Артефакты:** `internal/transport/http/handler/user/*_gen.go`.
-* **Swagger UI:** http://localhost:8090/user-service/swagger/api/ , где `localhost:8090` менятся на хост развертывания
-* **Спецификация (JSON):** http://localhost:8090/user-service/swagger/openapi.json , где `localhost:8090` менятся на хост развертывания
+* **Swagger UI:**
+  * development (порт 8080): http://localhost:8080/user-service/swagger/api/
+  * production (порт 8090): http://&lt;host&gt;:8090/user-service/swagger/api/
+* **Спецификация (JSON):**
+  * development: http://localhost:8080/user-service/swagger/openapi.json
+  * production: http://&lt;host&gt;:8090/user-service/swagger/openapi.json
+
+В спецификации `servers` задан относительно: `/user-service/api/v1`, поэтому Swagger UI подставляет текущий origin (хост и порт, с которого открыта страница).
 
 ### 2. Инфраструктурный слой (Actuator) — Code-First
 
@@ -91,15 +97,23 @@ user-service/
 
 * **Источник истины:** Комментарии к хендлерам в `internal/transport/http/handler/actuator/`.
 * **Артефакт:** `docs/actuator/actuator_swagger.yaml`.
-* **Swagger UI:** http://localhost:8090/user-service/swagger/api/ , где `localhost:8090` менятся на хост развертывания
+* **Swagger UI:**
+  * development (порт 8080): http://localhost:8080/user-service/swagger/actuator/
+  * production (порт 8090): http://&lt;host&gt;:8090/user-service/swagger/actuator/
+* **Спецификация (JSON):**
+  * development: http://localhost:8080/user-service/swagger/actuator/doc.json
+  * production: http://&lt;host&gt;:8090/user-service/swagger/actuator/doc.json
+
+`basePath` для actuator-доков выставляется в рантайме как `/{serviceName}/actuator`, а `host` пустой — Swagger UI использует текущий origin.
 
 ### 3. Эндпоинты мониторинга (Healthchecks)
 
-Используются оркестраторами (Kubernetes/Docker) для контроля состояния сервиса:
+Используются оркестраторами (Kubernetes/Docker) для контроля состояния сервиса.
+Actuator, как и бизнес-API, доступен под префиксом сервиса `/{serviceName}` (для `user-service` это `/user-service/actuator`):
 
-* `GET /actuator/health/liveness` — проверка того, что сервис запущен.
-* `GET /actuator/health/readiness` — проверка готовности (наличие связи с БД).
-* `GET /actuator/info` — информация о версии и среде окружения.
+* `GET /user-service/actuator/health/liveness` — проверка того, что сервис запущен.
+* `GET /user-service/actuator/health/readiness` — проверка готовности (наличие связи с БД).
+* `GET /user-service/actuator/info` — информация о версии и среде окружения.
 
 ---
 

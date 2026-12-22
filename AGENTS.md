@@ -130,8 +130,11 @@ swag init -g cmd/server/main.go -o docs/actuator --instanceName actuator --outpu
 - Флаги запуска: `--config`, `--version`, `--env`, `--init-app`.
 - Порты: default `8080`, production `8090`. Swagger UI: `/{serviceName}/swagger/api/`
   и `/{serviceName}/swagger/actuator/`; spec: `/{serviceName}/swagger/openapi.json`.
-- Health: `GET /actuator/health/liveness`, `/actuator/health/readiness`, `/actuator/info`.
+- Health: `GET /{serviceName}/actuator/health/liveness`, `/{serviceName}/actuator/health/readiness`, `/{serviceName}/actuator/info`.
   Readiness проверяет ping БД + `schema_migrations.version/dirty`; `dirty` → 503.
+- Actuator Swagger: `basePath` выставляется в рантайме в `NewRouter` как `/{serviceName}/actuator`,
+  `host` пустой (UI берёт текущий origin); в статическом `docs/actuator/actuator_swagger.yaml`
+  остаётся дефолт аннотации `basePath: /actuator`.
 - `go.mod` содержит oapi-codegen как `tool` (Go 1.24+); вызывать через `go tool oapi-codegen`.
 - `server_gen.go` помечен `//go:build go1.22`.
 - Значения БД по умолчанию: name `my_bank`, schema `user_service`, user `go_user_service`.

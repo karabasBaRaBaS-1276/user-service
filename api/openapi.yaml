@@ -8,7 +8,7 @@ info:
     email: r.osench@inbox.ru
     url: https://t.me/r_osench
 servers:
-  - url: http://localhost:8090/user-service/api/v1
+  - url: /user-service/api/v1
 tags:
   - name: user
     description: 'Всё, что можно сделать с пользователем'

@@ -13,6 +13,28 @@
 > Полное описание слоёв и направления зависимостей — в `docs/architecture.md`.
 > Здесь — только операционное знание для агента, без дублирования README.
 
+## ПРОЦЕСС РАБОТЫ (обязательно)
+- **Все правки — только по issue**: любые изменения в репозитории (код, конфиги, документация,
+  миграции, зависимости и т.п.) выполняются по issue, оформленному в
+  https://github.com/karabasBaRaBaS-1276/user-service/issues.
+- **Согласование формулировки**: перед созданием issue агент обязан показать пользователю
+  предлагаемые заголовок и описание и получить явное одобрение. Без одобрения issue не создавать.
+- **Ветки и коммиты**: ветка от актуального `origin/trunk` в формате `feature/issue-<N>` или
+  `bugfix/issue-<N>`; сообщения коммитов — `issue-<N> (type): описание в прошедшем времени`
+  (`feat` / `fix` / `docs` / `refactor` / `test` / `chore`).
+- **Проверка перед коммитом**: перед каждым коммитом прогнать `go test -count=1 ./... -cover`,
+  `go vet ./...`, `golangci-lint run`; показать пользователю изменения (`git diff`) и предложить
+  самостоятельно проверить результат. Коммит выполнять только после явного подтверждения
+  пользователя.
+- **PR**: в теле PR указывать `Closes #<N>` (или `Fixes #<N>`); merge — только при зелёном CI
+  (`gh pr checks <pr> --watch`).
+
+## СКИЛЛЫ (`.opencode/skills/`)
+- `git-helper` — применять перед git-операциями (ветка, коммит, push, PR): TBD-процесс, формат веток/коммитов,
+  проверки размера и возраста ветки, согласование `diff` и текста коммита, `gh` для PR, зелёный CI.
+- `golang-best-practices` — ревью и аудит Go-кода и PostgreSQL-запросов/миграций
+  (clean architecture, concurrency, error handling, idiomatic Go, query performance, migration safety).
+
 ## СТРУКТУРА
 ```text
 user-service/
@@ -71,7 +93,6 @@ _(LSP/ast-grep недоступны — центральность ссылок 
 
 ## СОГЛАШЕНИЯ (отличия от стандартного)
 - **Роутинг** — стандартный `http.NewServeMux` с method-patterns (`"GET /path"`, Go 1.22+).
-  В `go.mod` объявлен `go-chi/chi`, но маршрутизация идёт через stdlib.
 - **Request-scoped логгер**: хендеры берут логгер через `middleware.FromContext(r.Context())`,
   а не глобальный `zap.L()`.
 - **Ошибки HTTP** — только через `response.NewError(status, err, details, causes)` → `ErrorResponse`.
@@ -130,8 +151,12 @@ swag init -g cmd/server/main.go -o docs/actuator --instanceName actuator --outpu
 - Флаги запуска: `--config`, `--version`, `--env`, `--init-app`.
 - Порты: default `8080`, production `8090`. Swagger UI: `/{serviceName}/swagger/api/`
   и `/{serviceName}/swagger/actuator/`; spec: `/{serviceName}/swagger/openapi.json`.
-- Health: `GET /actuator/health/liveness`, `/actuator/health/readiness`, `/actuator/info`.
+- Health: `GET /{serviceName}/actuator/health/liveness`, `/{serviceName}/actuator/health/readiness`, `/{serviceName}/actuator/info`.
   Readiness проверяет ping БД + `schema_migrations.version/dirty`; `dirty` → 503.
+- Actuator Swagger: `basePath` выставляется в рантайме в `NewRouter` как `/{serviceName}/actuator`,
+  `host` пустой (UI берёт текущий origin); статические `docs/actuator/*` генерируются с `@BasePath
+  /user-service/actuator` (для дефолтного `service_name`), а для другого имени сервиса работает
+  рантайм-оверрайд.
 - `go.mod` содержит oapi-codegen как `tool` (Go 1.24+); вызывать через `go tool oapi-codegen`.
 - `server_gen.go` помечен `//go:build go1.22`.
 - Значения БД по умолчанию: name `my_bank`, schema `user_service`, user `go_user_service`.

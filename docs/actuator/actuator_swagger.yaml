@@ -1,4 +1,4 @@
-basePath: /actuator
+basePath: /user-service/actuator
 definitions:
   actuator.InfoResponse:
     properties:
@@ -40,7 +40,6 @@ definitions:
         example: UP
         type: string
     type: object
-host: localhost:8090
 info:
   contact:
     name: API Support

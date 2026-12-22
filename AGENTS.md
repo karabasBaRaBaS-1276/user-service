@@ -93,7 +93,6 @@ _(LSP/ast-grep недоступны — центральность ссылок 
 
 ## СОГЛАШЕНИЯ (отличия от стандартного)
 - **Роутинг** — стандартный `http.NewServeMux` с method-patterns (`"GET /path"`, Go 1.22+).
-  В `go.mod` объявлен `go-chi/chi`, но маршрутизация идёт через stdlib.
 - **Request-scoped логгер**: хендеры берут логгер через `middleware.FromContext(r.Context())`,
   а не глобальный `zap.L()`.
 - **Ошибки HTTP** — только через `response.NewError(status, err, details, causes)` → `ErrorResponse`.

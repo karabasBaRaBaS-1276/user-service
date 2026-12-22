@@ -159,10 +159,21 @@ func TestRouter_ActuatorEndpoints_UnderServicePrefix(t *testing.T) {
 }
 
 func TestRouter_ActuatorSwaggerDoc_DynamicBasePathEmptyHost(t *testing.T) {
-	router := newTestRouter(&mockPublicKeyService{})
+	const customServiceName = "custom-service"
+
+	router := NewRouter(
+		context.Background(),
+		zap.NewNop(),
+		Deps{
+			Person:    stubPersonService{},
+			PublicKey: &mockPublicKeyService{},
+		},
+		customServiceName,
+		"1.0.0",
+	)
 
 	rec := httptest.NewRecorder()
-	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/"+testServiceName+"/swagger/actuator/doc.json", nil))
+	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/"+customServiceName+"/swagger/actuator/doc.json", nil))
 	require.Equal(t, http.StatusOK, rec.Code)
 
 	var doc struct {
@@ -171,7 +182,7 @@ func TestRouter_ActuatorSwaggerDoc_DynamicBasePathEmptyHost(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &doc))
 	assert.Empty(t, doc.Host)
-	assert.Equal(t, "/"+testServiceName+"/actuator", doc.BasePath)
+	assert.Equal(t, "/"+customServiceName+"/actuator", doc.BasePath)
 }
 
 func TestRouter_SwaggerUIs_IndependentInAnyOrder(t *testing.T) {

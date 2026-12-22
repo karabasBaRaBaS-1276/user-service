@@ -19,9 +19,10 @@
   https://github.com/karabasBaRaBaS-1276/user-service/issues.
 - **Согласование формулировки**: перед созданием issue агент обязан показать пользователю
   предлагаемые заголовок и описание и получить явное одобрение. Без одобрения issue не создавать.
-- **Ветки и коммиты**: ветка от актуального `origin/trunk` в формате `feature/issue-<N>` или
-  `bugfix/issue-<N>`; сообщения коммитов — `issue-<N> (type): описание в прошедшем времени`
-  (`feat` / `fix` / `docs` / `refactor` / `test` / `chore`).
+- **Ветки, коммиты и PR**: ветка от актуального `origin/trunk` в формате `feature/issue-<N>` или
+  `bugfix/issue-<N>`; сообщения коммитов и заголовки PR — Conventional Commits
+  `<type>[(scope)][!]: описание`; перед git-операциями (ветка, коммит, push, PR) применять
+  скилл `git-helper` (формат, примеры и словарь `scope` — в скилле).
 - **Проверка перед коммитом**: перед каждым коммитом прогнать `go test -count=1 ./... -cover`,
   `go vet ./...`, `golangci-lint run`; показать пользователю изменения (`git diff`) и предложить
   самостоятельно проверить результат. Коммит выполнять только после явного подтверждения
@@ -30,8 +31,8 @@
   (`gh pr checks <pr> --watch`).
 
 ## СКИЛЛЫ (`.opencode/skills/`)
-- `git-helper` — применять перед git-операциями (ветка, коммит, push, PR): TBD-процесс, формат веток/коммитов,
-  проверки размера и возраста ветки, согласование `diff` и текста коммита, `gh` для PR, зелёный CI.
+- `git-helper` — применять перед git-операциями (ветка, коммит, push, PR): TBD-процесс, формат веток/коммитов/PR
+  (Conventional Commits), проверки размера и возраста ветки, согласование `diff` и текста коммита, `gh` для PR, зелёный CI.
 - `golang-best-practices` — ревью и аудит Go-кода и PostgreSQL-запросов/миграций
   (clean architecture, concurrency, error handling, idiomatic Go, query performance, migration safety).
 

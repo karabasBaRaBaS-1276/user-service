@@ -50,6 +50,35 @@ type Config struct {
 
 	// Metric — конфигурация подсистемы сбора и экспорта метрик.
 	Metric MetricConfig `json:"metric" yaml:"metric"`
+
+	// secretSources — источники секретных полей конфигурации.
+	// Заполняется при загрузке в Load и не сериализуется.
+	secretSources secretSources
+}
+
+// secretSource описывает источник значения секретного поля конфигурации:
+// "default", "file:<путь>" или "env:<ИМЯ_ПЕРЕМЕННОЙ>".
+type secretSource string
+
+// secretSources хранит источники секретных полей конфигурации.
+// Используется только внутри пакета для безопасной диагностики.
+type secretSources struct {
+	databasePassword secretSource
+	jwtSecret        secretSource
+}
+
+// secretSourceDefault — источник значений секретов из встроенного default.yaml.
+const secretSourceDefault secretSource = "default"
+
+// rawSecretFields — shadow-структура для read-only инспекции сырых значений
+// секретных полей внешнего YAML до подстановки переменных окружения.
+type rawSecretFields struct {
+	Database struct {
+		Password *string `yaml:"password"`
+	} `yaml:"database"`
+	Auth struct {
+		JWTSecret *string `yaml:"jwt_secret"`
+	} `yaml:"auth"`
 }
 
 // BuildInfo содержит информацию о сборке приложения.
@@ -224,6 +253,12 @@ func Load(configPath string, env string) (*Config, error) {
 		return nil, fmt.Errorf("load default config: %w", err)
 	}
 
+	// Секреты по умолчанию приходят из встроенного default.yaml
+	cfg.secretSources = secretSources{
+		databasePassword: secretSourceDefault,
+		jwtSecret:        secretSourceDefault,
+	}
+
 	// 2. Загружаем из файла если указан путь (переопределяет default)
 	if configPath != "" {
 		if err := loadYAMLWithEnv(cfg, configPath); err != nil {
@@ -267,6 +302,18 @@ func loadYAMLWithEnv(cfg *Config, configPath string) error {
 		return err
 	}
 
+	var rawSecrets rawSecretFields
+	if err := yaml.Unmarshal(data, &rawSecrets); err != nil {
+		return fmt.Errorf("parse raw secret fields: %w", err)
+	}
+
+	if rawSecrets.Database.Password != nil {
+		cfg.secretSources.databasePassword = secretSourceForValue(*rawSecrets.Database.Password, configPath)
+	}
+	if rawSecrets.Auth.JWTSecret != nil {
+		cfg.secretSources.jwtSecret = secretSourceForValue(*rawSecrets.Auth.JWTSecret, configPath)
+	}
+
 	// Подставляем переменные окружения
 	expanded := os.Expand(string(data), func(key string) string {
 		// Поддержка ${VAR:-default}
@@ -289,4 +336,30 @@ func loadYAMLWithEnv(cfg *Config, configPath string) error {
 	})
 
 	return yaml.Unmarshal([]byte(expanded), cfg)
+}
+
+// secretSourceForValue определяет источник секрета по сырому значению поля.
+// Если в значении есть подстановка ${VAR} / ${VAR:-default} и переменная VAR
+// задана непустой, источник — env:<VAR> (первая такая переменная).
+// Иначе значение считается взятым из внешнего файла — file:<configPath>.
+func secretSourceForValue(rawValue, configPath string) secretSource {
+	source := secretSource("file:" + configPath)
+	envUsed := false
+
+	os.Expand(rawValue, func(key string) string {
+		if envUsed {
+			return ""
+		}
+		name := key
+		if idx := strings.Index(name, ":-"); idx != -1 {
+			name = name[:idx]
+		}
+		if os.Getenv(name) != "" {
+			source = secretSource("env:" + name)
+			envUsed = true
+		}
+		return ""
+	})
+
+	return source
 }

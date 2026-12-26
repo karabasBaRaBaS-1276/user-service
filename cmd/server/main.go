@@ -83,10 +83,7 @@ func main() {
 	}()
 
 	logger.Info(">>>> Запуск <<<<<")
-	// todo. Убрать, чтобы не показывать секреты
-	logger.Debug("Конфигурация запуска",
-		zap.Any("config_summary", cfg),
-	)
+	logStartupConfig(logger, cfg)
 
 	// Создаем root context
 	ctx, stop := signal.NotifyContext(
@@ -101,9 +98,6 @@ func main() {
 	if err != nil {
 		logger.Sugar().Fatalf("Ошибка при создании приложения: %v", err)
 	}
-	logger.Debug("Конфигурация приложения",
-		zap.Any("application", application),
-	)
 	if *onlyInitApp {
 		logger.Info("Флаг запуска приложения `init-app = true`. Дальнейший запуск прерван")
 		return
@@ -116,6 +110,13 @@ func main() {
 	}
 	logger.Info(">>>> Успешно <<<<<")
 
+}
+
+// logStartupConfig пишет безопасную сводку конфигурации
+func logStartupConfig(log *zap.Logger, cfg *config.Config) {
+	log.Info("Конфигурация запуска",
+		zap.Any("config_summary", cfg.SafeSummary()),
+	)
 }
 
 // findConfigByEnv ищет конфигурационный файл по имени окружения
